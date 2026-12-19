@@ -1,0 +1,22 @@
+﻿{
+  "generated_at_utc": "2026-12-19T12:00:00Z",
+  "categories": {
+    "models_releases": [
+      {
+        "title": "Welcome to AI Dev Pulse â€” Trigger Daily Digest in GitHub Actions",
+        "url": "https://github.com/abhijitpal97/ai-dev-pulse/actions",
+        "source": "AI Dev Pulse Setup",
+        "short_summary": "Add your free GEMINI_API_KEY secret in GitHub repo settings and run the Daily AI Dev Digest workflow to populate up to 20 items per tab.",
+        "tags": ["Setup", "Gemini", "ZeroCost"]
+      }
+    ],
+    "dev_hacks": [],
+    "engineering_blogs": [],
+    "market_infra": []
+  },
+  "companies": [
+    "OpenAI", "Anthropic", "Google DeepMind", "Meta AI",
+    "Netflix", "Uber", "Stripe", "Cloudflare", "Databricks",
+    "Shopify", "Airbnb", "Razorpay", "Swiggy", "Zomato"
+  ]
+}

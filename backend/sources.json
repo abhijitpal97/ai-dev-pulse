@@ -1,0 +1,31 @@
+﻿{
+  "tabs": {
+    "models_releases": [
+      "https://huggingface.co/blog/feed.xml",
+      "https://openai.com/news/rss.xml",
+      "https://deepmind.google/blog/rss.xml",
+      "https://www.anthropic.com/news/rss.xml"
+    ],
+    "dev_hacks": [
+      "https://simonwillison.net/atom/everything/",
+      "https://hnrss.org/newest?q=LLM+OR+RAG+OR+Agent&points=80",
+      "https://blog.langchain.dev/rss/"
+    ],
+    "engineering_blogs": [
+      "https://netflixtechblog.com/feed",
+      "https://www.uber.com/en-IN/blog/engineering/rss/",
+      "https://stripe.com/blog/feed.rss",
+      "https://blog.cloudflare.com/rss/"
+    ],
+    "market_infra": [
+      "https://www.latent.space/feed",
+      "https://magazine.sebastianraschka.com/feed",
+      "https://hnrss.org/newest?q=GPU+OR+inference+OR+NVIDIA+OR+AI+funding&points=100"
+    ]
+  },
+  "companies": [
+    "OpenAI", "Anthropic", "Google DeepMind", "Meta AI",
+    "Netflix", "Uber", "Stripe", "Cloudflare", "Databricks",
+    "Shopify", "Airbnb", "Razorpay", "Swiggy", "Zomato"
+  ]
+}
