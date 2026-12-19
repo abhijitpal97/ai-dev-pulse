@@ -33,9 +33,15 @@ jobs:
       - name: Configure Repositories & Build Release APK
         working-directory: flutter_app
         run: |
+          # Backup custom AndroidManifest.xml before running flutter create
+          cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
+
           flutter create . --platforms=android --org com.abhijitpal.aidevpulse
 
-          # Replace mavenCentral() directly inside settings.gradle and build.gradle with Google's Maven Central mirror
+          # Restore custom AndroidManifest.xml with lock-screen AudioService, notifications & WhatsApp queries
+          cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+          # Replace mavenCentral() in-place with Google Maven Central mirror
           find android -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }|g' {} +
 
           # Upgrade Kotlin & Android SDK targets
@@ -49,7 +55,6 @@ jobs:
           sed -i 's/targetSdk = .*/targetSdk = 35/g' android/app/build.gradle || true
           sed -i 's/targetSdkVersion .*/targetSdkVersion 35/g' android/app/build.gradle || true
 
-          # Limit parallel Gradle workers to prevent burst rate-limits
           echo "org.gradle.workers.max=2" >> android/gradle.properties
 
           flutter pub get
