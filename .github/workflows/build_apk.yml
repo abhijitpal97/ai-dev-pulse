@@ -19,11 +19,20 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
       - working-directory: flutter_app
         run: |
           flutter create . --platforms=android --org com.abhijitpal.aidevpulse
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
+          sed -i 's/id("org.jetbrains.kotlin.android") version "[^"]*"/id("org.jetbrains.kotlin.android") version "2.1.0"/g' android/settings.gradle.kts || true
+          sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.1.0"/g' android/build.gradle || true
+          sed -i 's/compileSdk = .*/compileSdk = 35/g' android/app/build.gradle || true
+          sed -i 's/compileSdkVersion .*/compileSdkVersion 35/g' android/app/build.gradle || true
+          sed -i 's/minSdk = .*/minSdk = 24/g' android/app/build.gradle || true
+          sed -i 's/minSdkVersion .*/minSdkVersion 24/g' android/app/build.gradle || true
+          sed -i 's/targetSdk = .*/targetSdk = 35/g' android/app/build.gradle || true
+          sed -i 's/targetSdkVersion .*/targetSdkVersion 35/g' android/app/build.gradle || true
           flutter pub get
           flutter build apk --release
       - name: Upload Release APK
