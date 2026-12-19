@@ -5,13 +5,38 @@ import 'package:url_launcher/url_launcher.dart';
 class BookmarkService {
   static const boxName = 'saved_articles';
 
+  String keyFor(Map<String, dynamic> item) {
+    final url = item['url']?.toString() ?? '';
+    return url.isNotEmpty ? url : (item['title']?.toString() ?? '');
+  }
+
+  bool isSaved(String key) {
+    return Hive.box(boxName).containsKey(key);
+  }
+
   Future<void> saveItem(Map<String, dynamic> item) async {
     final box = Hive.box(boxName);
     final record = {
       ...item,
       'savedAt': DateTime.now().millisecondsSinceEpoch,
     };
-    await box.put(item['url'] ?? item['title'], record);
+    await box.put(keyFor(item), record);
+  }
+
+  Future<void> removeItem(String key) async {
+    final box = Hive.box(boxName);
+    await box.delete(key);
+  }
+
+  Future<bool> toggleSave(Map<String, dynamic> item) async {
+    final k = keyFor(item);
+    if (isSaved(k)) {
+      await removeItem(k);
+      return false;
+    } else {
+      await saveItem(item);
+      return true;
+    }
   }
 
   Future<void> purgeExpired(int expiryDays) async {

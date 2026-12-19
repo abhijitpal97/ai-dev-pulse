@@ -106,10 +106,10 @@ class _HomeShellState extends State<HomeShell> {
         final rawCats = decoded['categories'] as Map<String, dynamic>? ?? {};
         final parsed = <String, List<ArticleItem>>{};
         for (final key in ['models_releases', 'dev_hacks', 'engineering_blogs', 'market_infra']) {
-          final list = rawCats[key] as List? ?? [];
+          final list = rawCats[key] as List<dynamic>? ?? [];
           parsed[key] = list.map((e) => ArticleItem.fromJson(Map<String, dynamic>.from(e))).toList();
         }
-        final comps = (decoded['companies'] as List?)?.map((e) => e.toString()).toList();
+        final comps = (decoded['companies'] as List<dynamic>?)?.map((e) => e.toString()).toList();
         setState(() {
           _categories = parsed;
           if (comps != null && comps.isNotEmpty) _companies = comps;
@@ -299,6 +299,54 @@ class _FeedTabsScreenState extends State<FeedTabsScreen> with SingleTickerProvid
   }
 }
 
+Future<void> showSummarizeChoiceDialog({
+  required BuildContext context,
+  required String title,
+  required String url,
+  required String snippet,
+}) async {
+  final choice = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('AI Summary Mode'),
+      content: Text(
+        'How would you like the deep engineering breakdown for:\n"$title"?',
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Cancel'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.pop(ctx, 'read'),
+          icon: const Icon(Icons.menu_book),
+          label: const Text('Summarize as Read'),
+        ),
+        FilledButton.icon(
+          onPressed: () => Navigator.pop(ctx, 'voice'),
+          icon: const Icon(Icons.record_voice_over),
+          label: const Text('Summarize as Voice'),
+        ),
+      ],
+    ),
+  );
+
+  if (choice == null || !context.mounted) return;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => DeepBreakdownSheet(
+      title: title,
+      url: url,
+      snippet: snippet,
+      autoPlayVoice: choice == 'voice',
+    ),
+  );
+}
+
 class ArticleCard extends StatefulWidget {
   final ArticleItem item;
   const ArticleCard({super.key, required this.item});
@@ -309,6 +357,7 @@ class ArticleCard extends StatefulWidget {
 
 class _ArticleCardState extends State<ArticleCard> {
   final _readBox = Hive.box('read_history');
+  final _bookmarkService = BookmarkService();
 
   bool get _isRead => _readBox.get(widget.item.url, defaultValue: false) as bool;
 
@@ -316,23 +365,22 @@ class _ArticleCardState extends State<ArticleCard> {
     await _readBox.put(widget.item.url, true);
     setState(() {});
     final uri = Uri.tryParse(widget.item.url);
-    if (uri != null) {
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
       await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    } else {
+      _handleLongPress();
     }
   }
 
-  void _openDeepBreakdown() async {
+  Future<void> _handleLongPress() async {
     await _readBox.put(widget.item.url, true);
     setState(() {});
     if (!mounted) return;
-    showModalBottomSheet(
+    await showSummarizeChoiceDialog(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => DeepBreakdownSheet(
-        title: widget.item.title,
-        url: widget.item.url,
-        snippet: widget.item.shortSummary,
-      ),
+      title: widget.item.title,
+      url: widget.item.url,
+      snippet: widget.item.shortSummary,
     );
   }
 
@@ -365,95 +413,110 @@ class _ArticleCardState extends State<ArticleCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: _isRead ? 0.65 : 1.0,
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: InkWell(
-          onTap: _openUrl,
-          onLongPress: _openDeepBreakdown,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    final savedBox = Hive.box(BookmarkService.boxName);
+
+    return ValueListenableBuilder(
+      valueListenable: savedBox.listenable(),
+      builder: (context, Box box, _) {
+        final itemKey = _bookmarkService.keyFor(widget.item.toJson());
+        final isSaved = box.containsKey(itemKey);
+
+        return Opacity(
+          opacity: _isRead ? 0.72 : 1.0,
+          child: Card(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: InkWell(
+              onTap: _openUrl,
+              onLongPress: _handleLongPress,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        widget.item.source,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.tealAccent),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.item.source,
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.tealAccent),
+                          ),
+                        ),
+                        if (_isRead) const Icon(Icons.check_circle, size: 16, color: Colors.grey),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.item.title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(widget.item.shortSummary, style: Theme.of(context).textTheme.bodyMedium),
+                    if (widget.item.tags.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        children: widget.item.tags
+                            .map((t) => Chip(
+                                  label: Text(t, style: const TextStyle(fontSize: 11)),
+                                  visualDensity: VisualDensity.compact,
+                                ))
+                            .toList(),
                       ),
-                    ),
-                    if (_isRead) const Icon(Icons.check_circle, size: 16, color: Colors.grey),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  widget.item.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Text(widget.item.shortSummary, style: Theme.of(context).textTheme.bodyMedium),
-                if (widget.item.tags.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    children: widget.item.tags
-                        .map((t) => Chip(
-                              label: Text(t, style: const TextStyle(fontSize: 11)),
-                              visualDensity: VisualDensity.compact,
-                            ))
-                        .toList(),
-                  ),
-                ],
-                const Divider(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      tooltip: 'Deep Breakdown & Listen',
-                      icon: const Icon(Icons.psychology),
-                      onPressed: _openDeepBreakdown,
-                    ),
-                    IconButton(
-                      tooltip: 'Send to My WhatsApp',
-                      icon: const Icon(Icons.chat),
-                      onPressed: () {
-                        final phone = Hive.box('app_prefs').get('waPhone', defaultValue: '') as String;
-                        MessengerShareService.sendToWhatsAppSelf(
-                          phoneWithCountryCode: phone,
-                          title: widget.item.title,
-                          summary: widget.item.shortSummary,
-                          url: widget.item.url,
-                        );
-                      },
-                    ),
-                    IconButton(
-                      tooltip: 'Share via Messenger',
-                      icon: const Icon(Icons.share),
-                      onPressed: _shareMessengerOnly,
-                    ),
-                    IconButton(
-                      tooltip: 'Save (Auto-removes in 7d)',
-                      icon: const Icon(Icons.bookmark_add_outlined),
-                      onPressed: () async {
-                        await BookmarkService().saveItem(widget.item.toJson());
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Saved for later!')),
-                          );
-                        }
-                      },
+                    ],
+                    const Divider(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        IconButton(
+                          tooltip: 'Summarize (Read or Voice)',
+                          icon: const Icon(Icons.psychology),
+                          onPressed: _handleLongPress,
+                        ),
+                        IconButton(
+                          tooltip: 'Send to My WhatsApp',
+                          icon: const Icon(Icons.chat),
+                          onPressed: () {
+                            final phone = Hive.box('app_prefs').get('waPhone', defaultValue: '') as String;
+                            MessengerShareService.sendToWhatsAppSelf(
+                              phoneWithCountryCode: phone,
+                              title: widget.item.title,
+                              summary: widget.item.shortSummary,
+                              url: widget.item.url,
+                            );
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'Share via Messenger',
+                          icon: const Icon(Icons.share),
+                          onPressed: _shareMessengerOnly,
+                        ),
+                        IconButton(
+                          tooltip: isSaved ? 'Remove from Saved' : 'Save (Auto-removes in 7d)',
+                          icon: Icon(
+                            isSaved ? Icons.bookmark : Icons.bookmark_add_outlined,
+                            color: isSaved ? Colors.tealAccent : null,
+                          ),
+                          onPressed: () async {
+                            final nowSaved = await _bookmarkService.toggleSave(widget.item.toJson());
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(nowSaved ? 'Saved for later!' : 'Removed from Saved.'),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -462,12 +525,14 @@ class DeepBreakdownSheet extends StatefulWidget {
   final String title;
   final String url;
   final String snippet;
+  final bool autoPlayVoice;
 
   const DeepBreakdownSheet({
     super.key,
     required this.title,
     required this.url,
     required this.snippet,
+    this.autoPlayVoice = false,
   });
 
   @override
@@ -489,10 +554,14 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
     final cache = Hive.box('deep_cache');
     final cached = cache.get(widget.url);
     if (cached != null) {
+      final text = cached.toString();
       setState(() {
-        _breakdown = cached.toString();
+        _breakdown = text;
         _loading = false;
       });
+      if (widget.autoPlayVoice) {
+        audioHandler.playSingle(AudioArticleItem(id: widget.url, title: widget.title, spokenText: text));
+      }
       return;
     }
 
@@ -506,6 +575,9 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
           _breakdown = result;
           _loading = false;
         });
+        if (widget.autoPlayVoice) {
+          audioHandler.playSingle(AudioArticleItem(id: widget.url, title: widget.title, spokenText: result));
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -521,7 +593,7 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
+      initialChildSize: 0.78,
       builder: (_, scrollController) => Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -534,7 +606,7 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                if (_breakdown != null)
+                if (_breakdown != null) ...[
                   IconButton.filled(
                     tooltip: 'Read Aloud (Works on Lock Screen)',
                     icon: const Icon(Icons.volume_up),
@@ -542,6 +614,13 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
                       AudioArticleItem(id: widget.url, title: widget.title, spokenText: _breakdown!),
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Stop Audio',
+                    icon: const Icon(Icons.stop_circle),
+                    onPressed: () => audioHandler.stop(),
+                  ),
+                ],
               ],
             ),
             const Divider(),
@@ -577,14 +656,12 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
   @override
   void initState() {
     super.initState();
-    _list = List<String>.from(widget.companies);
+    _list = List.from(widget.companies);
   }
 
-  void _openCompany(String name) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => CompanyDetailSheet(companyName: name),
+  void _openCompanyInitiatives(String name) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CompanyInitiativesScreen(companyName: name)),
     );
   }
 
@@ -616,7 +693,7 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
                         setState(() => _list.insert(0, val));
                       }
                       _searchCtrl.clear();
-                      _openCompany(val);
+                      _openCompanyInitiatives(val);
                     }
                   },
                   child: const Text('Explore'),
@@ -630,8 +707,9 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
               itemBuilder: (_, i) => ListTile(
                 leading: const Icon(Icons.apartment),
                 title: Text(_list[i]),
+                subtitle: const Text('Tap to view AI initiatives & systems'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => _openCompany(_list[i]),
+                onTap: () => _openCompanyInitiatives(_list[i]),
               ),
             ),
           ),
@@ -641,98 +719,194 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
   }
 }
 
-class CompanyDetailSheet extends StatefulWidget {
+class CompanyInitiativesScreen extends StatefulWidget {
   final String companyName;
-  const CompanyDetailSheet({super.key, required this.companyName});
+  const CompanyInitiativesScreen({super.key, required this.companyName});
 
   @override
-  State<CompanyDetailSheet> createState() => _CompanyDetailSheetState();
+  State<CompanyInitiativesScreen> createState() => _CompanyInitiativesScreenState();
 }
 
-class _CompanyDetailSheetState extends State<CompanyDetailSheet> {
-  String? _content;
+class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
+  List<Map<String, String>> _initiatives = [];
   String? _error;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _fetch();
+    _loadInitiatives();
   }
 
-  Future<void> _fetch() async {
+  Future<void> _loadInitiatives() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final cache = Hive.box('deep_cache');
+    final cacheKey = 'company_list_${widget.companyName.toLowerCase()}';
+    final cached = cache.get(cacheKey);
+    if (cached != null) {
+      final decoded = (jsonDecode(cached.toString()) as List<dynamic>)
+          .map((e) => Map<String, String>.from(e as Map))
+          .toList();
+      setState(() {
+        _initiatives = decoded;
+        _loading = false;
+      });
+      return;
+    }
+
     try {
       const storage = FlutterSecureStorage();
       final key = await storage.read(key: 'gemini_api_key') ?? '';
-      final text = await GeminiService(key).getCompanyAiInsights(widget.companyName);
-      if (mounted) setState(() { _content = text; _loading = false; });
+      final list = await GeminiService(key).getCompanyAiInitiatives(widget.companyName);
+      await cache.put(cacheKey, jsonEncode(list));
+      if (mounted) {
+        setState(() {
+          _initiatives = list;
+          _loading = false;
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  void _openInitiativeDetail(Map<String, String> item, {bool askMode = false}) {
+    final title = '${widget.companyName}: ${item['title']}';
+    final pseudoUrl = 'company://${widget.companyName}/${item['title']}';
+    final snippet = item['summary'] ?? '';
+
+    if (askMode) {
+      showSummarizeChoiceDialog(
+        context: context,
+        title: title,
+        url: pseudoUrl,
+        snippet: snippet,
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => DeepBreakdownSheet(
+          title: title,
+          url: pseudoUrl,
+          snippet: snippet,
+          autoPlayVoice: false,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.75,
-      builder: (_, scrollCtrl) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'How ${widget.companyName} Solves with AI',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                if (_content != null) ...[
-                  IconButton(
-                    icon: const Icon(Icons.volume_up),
-                    onPressed: () => audioHandler.playSingle(
-                      AudioArticleItem(
-                        id: 'company_${widget.companyName}',
-                        title: '${widget.companyName} AI Engineering',
-                        spokenText: _content!,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.bookmark_add),
-                    onPressed: () async {
-                      await BookmarkService().saveItem({
-                        'title': 'How ${widget.companyName} Solves with AI',
-                        'url': 'company://${widget.companyName}',
-                        'source': widget.companyName,
-                        'short_summary': _content!,
-                        'tags': ['CompanyAI'],
-                      });
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Saved to bookmarks!')),
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ],
-            ),
-            const Divider(),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
-                      ? Center(child: Text(_error!))
-                      : SingleChildScrollView(
-                          controller: scrollCtrl,
-                          child: SelectableText(_content ?? ''),
-                        ),
-            ),
-          ],
-        ),
+    final bookmarkService = BookmarkService();
+    final savedBox = Hive.box(BookmarkService.boxName);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${widget.companyName} â€” AI Initiatives'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh Initiatives',
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              await Hive.box('deep_cache').delete('company_list_${widget.companyName.toLowerCase()}');
+              _loadInitiatives();
+            },
+          ),
+        ],
       ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(_error!, textAlign: TextAlign.center),
+                  ),
+                )
+              : ValueListenableBuilder(
+                  valueListenable: savedBox.listenable(),
+                  builder: (context, Box box, _) {
+                    return ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: _initiatives.length,
+                      itemBuilder: (_, idx) {
+                        final item = _initiatives[idx];
+                        final pseudoUrl = 'company://${widget.companyName}/${item['title']}';
+                        final isSaved = box.containsKey(pseudoUrl);
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => _openInitiativeDetail(item, askMode: false),
+                            onLongPress: () => _openInitiativeDetail(item, askMode: true),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Chip(
+                                        label: Text(item['tag'] ?? 'AI', style: const TextStyle(fontSize: 11)),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      const Spacer(),
+                                      IconButton(
+                                        tooltip: 'Summarize (Read or Voice)',
+                                        icon: const Icon(Icons.psychology),
+                                        onPressed: () => _openInitiativeDetail(item, askMode: true),
+                                      ),
+                                      IconButton(
+                                        tooltip: isSaved ? 'Remove from Saved' : 'Save Initiative',
+                                        icon: Icon(
+                                          isSaved ? Icons.bookmark : Icons.bookmark_add_outlined,
+                                          color: isSaved ? Colors.tealAccent : null,
+                                        ),
+                                        onPressed: () async {
+                                          final nowSaved = await bookmarkService.toggleSave({
+                                            'title': '${widget.companyName}: ${item['title']}',
+                                            'url': pseudoUrl,
+                                            'source': widget.companyName,
+                                            'short_summary': item['summary'] ?? '',
+                                            'tags': [item['tag'] ?? 'CompanyAI'],
+                                          });
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(nowSaved ? 'Saved!' : 'Removed from Saved.'),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item['title'] ?? '',
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(item['summary'] ?? ''),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
     );
   }
 }
@@ -780,9 +954,12 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final bookmarkService = BookmarkService();
+    final savedBox = Hive.box(BookmarkService.boxName);
+
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
+      initialChildSize: 0.78,
       builder: (_, scrollCtrl) => Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -806,7 +983,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? Center(child: Text(_error!))
+                      ? Center(child: SelectableText(_error!))
                       : SingleChildScrollView(
                           controller: scrollCtrl,
                           child: Column(
@@ -825,44 +1002,52 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
                         ),
             ),
             if (_insight != null)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: () => audioHandler.playSingle(
-                      AudioArticleItem(
-                        id: 'surprise_${DateTime.now().millisecondsSinceEpoch}',
-                        title: _insight!['title']!,
-                        spokenText: '${_insight!['summary']}. ${_insight!['deep_breakdown']}',
+              ValueListenableBuilder(
+                valueListenable: savedBox.listenable(),
+                builder: (context, Box box, _) {
+                  final surpriseUrl = 'surprise://${_insight!['title']}';
+                  final isSaved = box.containsKey(surpriseUrl);
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () => audioHandler.playSingle(
+                          AudioArticleItem(
+                            id: 'surprise_${DateTime.now().millisecondsSinceEpoch}',
+                            title: _insight!['title']!,
+                            spokenText: '${_insight!['summary']}. ${_insight!['deep_breakdown']}',
+                          ),
+                        ),
+                        icon: const Icon(Icons.volume_up),
+                        label: const Text('Listen'),
                       ),
-                    ),
-                    icon: const Icon(Icons.volume_up),
-                    label: const Text('Listen'),
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      await BookmarkService().saveItem({
-                        'title': _insight!['title'],
-                        'url': 'surprise://${_insight!['title']}',
-                        'source': 'Surprise Me (${_insight!['category']})',
-                        'short_summary': _insight!['deep_breakdown'],
-                        'tags': ['SurpriseMe'],
-                      });
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Saved to bookmarks!')),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.bookmark_add),
-                    label: const Text('Save'),
-                  ),
-                  FilledButton.icon(
-                    onPressed: _generate,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Next'),
-                  ),
-                ],
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          final nowSaved = await bookmarkService.toggleSave({
+                            'title': _insight!['title'],
+                            'url': surpriseUrl,
+                            'source': 'Surprise Me (${_insight!['category']})',
+                            'short_summary': _insight!['deep_breakdown'],
+                            'tags': ['SurpriseMe'],
+                          });
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(nowSaved ? 'Saved!' : 'Removed from Saved.')),
+                            );
+                          }
+                        },
+                        icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_add),
+                        label: Text(isSaved ? 'Saved' : 'Save'),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _generate,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Next'),
+                      ),
+                    ],
+                  );
+                },
               ),
           ],
         ),
@@ -871,39 +1056,48 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
   }
 }
 
-class SavedScreen extends StatefulWidget {
+class SavedScreen extends StatelessWidget {
   const SavedScreen({super.key});
 
   @override
-  State<SavedScreen> createState() => _SavedScreenState();
-}
-
-class _SavedScreenState extends State<SavedScreen> {
-  @override
   Widget build(BuildContext context) {
     final box = Hive.box(BookmarkService.boxName);
-    final items = box.values
-        .whereType<Map>()
-        .map((m) => ArticleItem.fromJson(Map<String, dynamic>.from(m)))
-        .toList()
-        .reversed
-        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Saved (Auto-Expires)')),
-      body: items.isEmpty
-          ? const Center(child: Text('No saved items. Bookmark any card to read later.'))
-          : ListView.builder(
-              itemCount: items.length,
-              itemBuilder: (_, i) => Dismissible(
-                key: Key(items[i].url + i.toString()),
-                onDismissed: (_) async {
-                  await box.delete(items[i].url);
-                  setState(() {});
-                },
-                child: ArticleCard(item: items[i]),
+      body: ValueListenableBuilder(
+        valueListenable: box.listenable(),
+        builder: (context, Box b, _) {
+          final items = b.values
+              .whereType<Map>()
+              .map((m) => ArticleItem.fromJson(Map<String, dynamic>.from(m)))
+              .toList()
+              .reversed
+              .toList();
+
+          if (items.isEmpty) {
+            return const Center(child: Text('No saved items. Bookmark any card to read later.'));
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.only(bottom: 88, top: 8),
+            itemCount: items.length,
+            itemBuilder: (_, i) => Dismissible(
+              key: Key('${items[i].url}_${items[i].savedAtMillis}_$i'),
+              background: Container(
+                color: Colors.redAccent,
+                alignment: Alignment.centerRight,
+                padding: const EdgeInsets.only(right: 20),
+                child: const Icon(Icons.delete, color: Colors.white),
               ),
+              onDismissed: (_) async {
+                await BookmarkService().removeItem(items[i].url);
+              },
+              child: ArticleCard(item: items[i]),
             ),
+          );
+        },
+      ),
     );
   }
 }

@@ -30,21 +30,32 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('flutter_app/pubspec.yaml') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-      - name: Configure Repositories & Build Release APK
+      - name: Generate App Icon, Configure Repositories & Build Release APK
         working-directory: flutter_app
         run: |
-          # Backup custom AndroidManifest.xml before running flutter create
+          python3 -c '
+          import os
+          try:
+              from PIL import Image, ImageDraw
+          except ImportError:
+              os.system("pip install pillow -q")
+              from PIL import Image, ImageDraw
+          os.makedirs("assets/icon", exist_ok=True)
+          img = Image.new("RGBA", (512, 512), (11, 19, 43, 255))
+          draw = ImageDraw.Draw(img)
+          draw.ellipse((56, 56, 456, 456), outline=(29, 233, 182, 255), width=22)
+          draw.ellipse((126, 126, 386, 386), fill=(28, 37, 65, 255), outline=(100, 255, 218, 255), width=10)
+          bolt = [(275, 135), (195, 270), (255, 270), (235, 380), (325, 235), (262, 235)]
+          draw.polygon(bolt, fill=(29, 233, 182, 255))
+          img.save("assets/icon/app_icon.png")
+          '
+
           cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
-
           flutter create . --platforms=android --org com.abhijitpal.aidevpulse
-
-          # Restore custom AndroidManifest.xml with lock-screen AudioService, notifications & WhatsApp queries
           cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 
-          # Replace mavenCentral() in-place with Google Maven Central mirror
           find android -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }|g' {} +
 
-          # Upgrade Kotlin & Android SDK targets
           sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
           sed -i 's/id("org.jetbrains.kotlin.android") version "[^"]*"/id("org.jetbrains.kotlin.android") version "2.1.0"/g' android/settings.gradle.kts || true
           sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.1.0"/g' android/build.gradle || true
@@ -58,6 +69,7 @@ jobs:
           echo "org.gradle.workers.max=2" >> android/gradle.properties
 
           flutter pub get
+          dart run flutter_launcher_icons
           flutter build apk --release
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
