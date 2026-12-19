@@ -21,9 +21,57 @@ jobs:
         with:
           flutter-version: '3.27.4'
           channel: 'stable'
-      - working-directory: flutter_app
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('flutter_app/pubspec.yaml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Configure Maven Central mirror & Build Release APK
+        working-directory: flutter_app
         run: |
           flutter create . --platforms=android --org com.abhijitpal.aidevpulse
+
+          # Inject Google's official Maven Central mirror globally so Maven Central 429 rate limits never fail the build
+          mkdir -p ~/.gradle
+          cat << 'EOF' > ~/.gradle/init.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      google()
+                      mavenCentral()
+                  }
+              }
+              repositories {
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  google()
+                  mavenCentral()
+              }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      google()
+                      mavenCentral()
+                      gradlePluginPortal()
+                  }
+              }
+              settings.dependencyResolutionManagement {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      google()
+                      mavenCentral()
+                  }
+              }
+          }
+          EOF
+
+          # Upgrade Kotlin & Android SDK targets
           sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
           sed -i 's/id("org.jetbrains.kotlin.android") version "[^"]*"/id("org.jetbrains.kotlin.android") version "2.1.0"/g' android/settings.gradle.kts || true
           sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.1.0"/g' android/build.gradle || true
@@ -33,6 +81,10 @@ jobs:
           sed -i 's/minSdkVersion .*/minSdkVersion 24/g' android/app/build.gradle || true
           sed -i 's/targetSdk = .*/targetSdk = 35/g' android/app/build.gradle || true
           sed -i 's/targetSdkVersion .*/targetSdkVersion 35/g' android/app/build.gradle || true
+
+          # Limit parallel Gradle workers to avoid burst 429 rate-limits on first cache warm
+          echo "org.gradle.workers.max=2" >> android/gradle.properties
+
           flutter pub get
           flutter build apk --release
       - name: Upload Release APK
