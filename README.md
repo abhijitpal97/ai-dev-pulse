@@ -1,4 +1,4 @@
-# AI Dev Pulse (v1.0.0 â€” Frozen Baseline)
+# AI Dev Pulse (v1.0.0 - Frozen Baseline)
 
 A **$0/month**, developer-focused Android AI learning and software architecture intelligence app powered by **GitHub Actions + GitHub Pages + Google Gemini Free Tier (`gemini-3.5-flash-lite`) + Flutter**.
 
@@ -31,40 +31,40 @@ A **$0/month**, developer-focused Android AI learning and software architecture 
 
 ```text
 ai-dev-pulse/
-â”œâ”€â”€ .github/workflows/
-â”‚   â”œâ”€â”€ ci_tests.yml                 # Runs pytest + flutter analyze & flutter test
-â”‚   â”œâ”€â”€ daily_digest.yml             # Daily 5:30 PM IST scraper & feed.json publisher
-â”‚   â””â”€â”€ build_apk.yml                # Builds deterministic-signed release APK in cloud
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ scraper.py                   # RSS fetcher, cleaner, sorter & Gemini curator
-â”‚   â”œâ”€â”€ sources.json                 # Curated developer RSS feeds & base company list
-â”‚   â”œâ”€â”€ requirements.txt             # Python dependencies
-â”‚   â””â”€â”€ tests/test_scraper.py        # Pytest unit test suite
-â”œâ”€â”€ docs/
-â”‚   â””â”€â”€ feed.json                    # Live daily JSON feed served via GitHub Pages
-â”œâ”€â”€ flutter_app/
-â”‚   â”œâ”€â”€ android/app/src/main/        # Custom AndroidManifest.xml (AudioService, queries)
-â”‚   â”œâ”€â”€ lib/
-â”‚   â”‚   â”œâ”€â”€ main.dart                # Full-screen UI shell, tabs, sheets & settings
-â”‚   â”‚   â”œâ”€â”€ models/article_model.dart
-â”‚   â”‚   â””â”€â”€ services/
-â”‚   â”‚       â”œâ”€â”€ gemini_service.dart
-â”‚   â”‚       â”œâ”€â”€ audio_queue_service.dart
-â”‚   â”‚       â”œâ”€â”€ bookmark_and_share_service.dart
-â”‚   â”‚       â””â”€â”€ speech_cleaner.dart
-â”‚   â”œâ”€â”€ test/app_unit_test.dart      # Flutter unit tests
-â”‚   â””â”€â”€ pubspec.yaml
-â”œâ”€â”€ resources/
-â”‚   â””â”€â”€ ARCHITECTURE_AND_HANDOFF.md  # Complete code-level blueprint for context handoff
-â”œâ”€â”€ CHANGELOG.md                     # Complete chronological build & fix history
-â””â”€â”€ README.md
+|-- .github/workflows/
+|   |-- ci_tests.yml                 # Runs pytest + flutter analyze & flutter test
+|   |-- daily_digest.yml             # Daily 5:30 PM IST scraper & feed.json publisher
+|   `-- build_apk.yml                # Builds deterministic-signed release APK in cloud
+|-- backend/
+|   |-- scraper.py                   # RSS fetcher, cleaner, sorter & Gemini curator
+|   |-- sources.json                 # Curated developer RSS feeds & base company list
+|   |-- requirements.txt             # Python dependencies
+|   `-- tests/test_scraper.py        # Pytest unit test suite
+|-- docs/
+|   `-- feed.json                    # Live daily JSON feed served via GitHub Pages
+|-- flutter_app/
+|   |-- android/app/src/main/        # Custom AndroidManifest.xml (AudioService, queries)
+|   |-- lib/
+|   |   |-- main.dart                # Full-screen UI shell, tabs, sheets & settings
+|   |   |-- models/article_model.dart
+|   |   `-- services/
+|   |       |-- gemini_service.dart
+|   |       |-- audio_queue_service.dart
+|   |       |-- bookmark_and_share_service.dart
+|   |       `-- speech_cleaner.dart
+|   |-- test/app_unit_test.dart      # Flutter unit tests
+|   `-- pubspec.yaml
+|-- resources/
+|   `-- ARCHITECTURE_AND_HANDOFF.md  # Complete code-level blueprint for context handoff
+|-- CHANGELOG.md                     # Complete chronological build & fix history
+`-- README.md
 ```
 
 ---
 
 ## Quick Setup & Operations
 
-1. **GitHub Secret:** Add `GEMINI_API_KEY` (free key from Google AI Studio) under **Settings â†’ Secrets and variables â†’ Actions**.
+1. **GitHub Secret:** Add `GEMINI_API_KEY` (free key from Google AI Studio) under **Settings -> Secrets and variables -> Actions**.
 2. **GitHub Pages:** Deploy from branch `main` folder `/docs` (`https://abhijitpal97.github.io/ai-dev-pulse/feed.json`).
-3. **Install Android APK:** Download `ai-dev-pulse-release-apk` from **Actions â†’ Build Android APK â†’ Artifacts**, install `app-release.apk`, and enter your `GEMINI_API_KEY`, WhatsApp number (`91...`), and notification time (**6:00 PM IST**) in **Settings**.
+3. **Install Android APK:** Download `ai-dev-pulse-release-apk` from **Actions -> Build Android APK -> Artifacts**, install `app-release.apk`, and enter your `GEMINI_API_KEY`, WhatsApp number (`91...`), and notification time (**6:00 PM IST**) in **Settings**.
 4. **Documentation:** See [`resources/ARCHITECTURE_AND_HANDOFF.md`](resources/ARCHITECTURE_AND_HANDOFF.md) for the complete code-level system specification and [`CHANGELOG.md`](CHANGELOG.md) for all version milestones.

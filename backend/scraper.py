@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 def clean_header_text(raw_text: str) -> str:
     if not raw_text:
         return ""
-    unescaped = html.unescape(raw_text)
+    try:\n        raw_text = raw_text.encode('latin1').decode('utf-8')\n    except Exception:\n        pass\n    unescaped = html.unescape(raw_text)
     soup = BeautifulSoup(unescaped, "html.parser")
     text = soup.get_text(" ")
     text = re.sub(r"[\r\n\t]+", " ", text)

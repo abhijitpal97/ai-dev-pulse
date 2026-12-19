@@ -4,7 +4,7 @@ All notable changes, architecture decisions, and fixes for **AI Dev Pulse** (`ab
 
 ---
 
-## [1.0.0] â€” 2026-12-19 (Frozen Baseline)
+## [1.0.0] - 2026-12-19 (Frozen Baseline)
 
 ### Added
 - **Zero-Cost Backend Pipeline (`backend/scraper.py`, `backend/sources.json`):**
@@ -15,7 +15,7 @@ All notable changes, architecture decisions, and fixes for **AI Dev Pulse** (`ab
   - 4-tab Daily Feed with in-app browser viewing, read-item auto-dimming, and pull-to-refresh.
   - Lock-screen audio readout (`flutter_tts` + `audio_service`) with **Play All** tab queues and `1.0x / 1.25x / 1.5x` speed controls.
   - Long-press **AI Summary Mode** dialog allowing users to choose **Summarize as Read** or **Summarize as Voice**, powered by Jina Reader (`r.jina.ai`) + Gemini deep architecture breakdowns.
-  - **Companies** tab listing 6â€“8 newest-first AI initiatives per company (backed by verified Google News RSS URLs) plus persistent custom company search stored in `Hive`.
+  - **Companies** tab listing 6-8 newest-first AI initiatives per company (backed by verified Google News RSS URLs) plus persistent custom company search stored in `Hive`.
   - **Surprise Me** modal with topic filters (`All`, `Hacks`, `Architecture`, `Case Studies`), local deduplication (`seen_surprises`), URL opening, and Read/Voice summary options.
   - **Discuss with External AI** handoff across all cards and breakdown sheets supporting installed Android AI apps (**Gemini, ChatGPT, Perplexity, Claude, Copilot**) and Web UIs (**ChatGPT Web, Gemini Web**) with zero app API key usage.
   - **WhatsApp Self-Chat** (`wa.me`), **Messenger-Only Share Sheet**, and **Saved Bookmarks** with toggleable save/remove and configurable auto-expiry (default: 7 days).

@@ -1,4 +1,4 @@
-# AI Dev Pulse â€” Complete Code-Level Architecture & Context Handoff
+# AI Dev Pulse - Complete Code-Level Architecture & Context Handoff
 
 > **Status:** Frozen Baseline (`v1.0.0`)  
 > **Repository:** `https://github.com/abhijitpal97/ai-dev-pulse`  
@@ -81,7 +81,7 @@ The system splits heavy batch curation from lightweight mobile consumption so no
   - Bootstraps `Hive`, `FlutterLocalNotificationsPlugin`, bookmark auto-purge (`BookmarkService.purgeExpired`), `AudioService` (`TtsQueueHandler`), and `SystemUiMode.immersiveSticky` full-screen mode.
   - `HomeShell`: Bottom `NavigationBar` (`Daily Feed`, `Companies`, `Saved`, `Settings`) + `Surprise Me` FAB.
   - `FeedTabsScreen` & `ArticleCard`: 4-tab `TabBarView`, top-bar playback speed (`1.0x`, `1.25x`, `1.5x`) and **Play All** queue button, single-tap in-app browser with read dimming, long-press **Summarize as Read / Voice** dialog, WhatsApp self-chat, messenger-only share sheet, **Discuss with External AI** sheet, and toggleable bookmark button.
-  - `CompaniesScreen` & `CompanyInitiativesScreen`: Merges persistent `custom_companies` from Hive with `feed.json` companies; tapping a company loads 6â€“8 newest-first AI initiatives (`company_list_v3_`), each supporting single-tap URL open, long-press Read/Voice summary, external AI discussion, and bookmarking.
+  - `CompaniesScreen` & `CompanyInitiativesScreen`: Merges persistent `custom_companies` from Hive with `feed.json` companies; tapping a company loads 6-8 newest-first AI initiatives (`company_list_v3_`), each supporting single-tap URL open, long-press Read/Voice summary, external AI discussion, and bookmarking.
   - `SurpriseMeSheet`: Topic filter chips (`All`, `Hacks`, `Architecture`, `Case Studies`), deduplicated via `seen_surprises`, supporting URL open, long-press Read/Voice choice, external AI chat, and bookmarking.
   - `SettingsScreen`: Encrypted `GEMINI_API_KEY` (`FlutterSecureStorage`), WhatsApp number, daily notification time picker (default `18:00` / 6:00 PM), and bookmark retention (`3`, `7`, `14`, `30` days, or `Never`).
 - **`flutter_app/lib/services/gemini_service.dart`**:
