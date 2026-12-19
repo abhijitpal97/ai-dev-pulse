@@ -1,22 +1,590 @@
-﻿{
-  "generated_at_utc": "2026-12-19T12:00:00Z",
+{
+  "generated_at_utc": "2026-12-19T12:28:52.435361+00:00",
   "categories": {
     "models_releases": [
       {
-        "title": "Welcome to AI Dev Pulse â€” Trigger Daily Digest in GitHub Actions",
-        "url": "https://github.com/abhijitpal97/ai-dev-pulse/actions",
-        "source": "AI Dev Pulse Setup",
-        "short_summary": "Add your free GEMINI_API_KEY secret in GitHub repo settings and run the Daily AI Dev Digest workflow to populate up to 20 items per tab.",
-        "tags": ["Setup", "Gemini", "ZeroCost"]
+        "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
+        "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Evaluates how prompt language selection impacts transcription accuracy in NVIDIA Nemotron 3.5 Transcribe for Arabic speech. Provides practical guidance for optimizing automatic speech recognition pipelines.",
+        "tags": [
+          "ASR",
+          "NVIDIA",
+          "Speech Recognition"
+        ]
+      },
+      {
+        "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+        "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Demonstrates a unified LoRA adapter approach for Qwen4 that maintains coding agent performance across varying compute reasoning budgets. This technique reduces memory overhead when serving multi-tier models.",
+        "tags": [
+          "LoRA",
+          "Agents",
+          "Fine-Tuning"
+        ]
+      },
+      {
+        "title": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+        "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Integrates native segmentation and coordinate pointing capabilities into vLLM specifically for the Molmo 3 vision-language model. Developers can now run high-throughput spatial grounding tasks in production.",
+        "tags": [
+          "vLLM",
+          "Vision-Language",
+          "Inference"
+        ]
+      },
+      {
+        "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+        "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Releases Granite Switch 4.1.2 to route requests dynamically across heterogeneous frontier models. Architecture details show how token-level routing minimizes latency and cost.",
+        "tags": [
+          "Routing",
+          "Architecture",
+          "Inference"
+        ]
+      },
+      {
+        "title": "SmolSwarm: learning to collaborate through self-distillation",
+        "url": "https://huggingface.co/blog/smolswarm",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Introduces SmolSwarm, a lightweight multi-agent framework trained via self-distillation to optimize task coordination. The approach allows small models to emulate complex reasoning loops efficiently.",
+        "tags": [
+          "Multi-Agent",
+          "Distillation",
+          "Small Language Models"
+        ]
+      },
+      {
+        "title": "tokenizers v1.0.0: Faster. Correct. Everywhere.",
+        "url": "https://huggingface.co/blog/tokenizers-v1-release",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Announces version 1.0.0 of Hugging Face tokenizers with major performance upgrades and correctness fixes across bindings. The release ensures cross-platform consistency for high-throughput preprocessing.",
+        "tags": [
+          "Tokenization",
+          "Performance",
+          "Rust"
+        ]
+      },
+      {
+        "title": "Ash drives a real robot arm from an 8 GB Jetson, with skills learned in simulation",
+        "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Showcases the Ash robotic policy deployed directly on an 8GB NVIDIA Jetson edge device. The model successfully transfers complex manipulation skills learned entirely in simulation.",
+        "tags": [
+          "Robotics",
+          "Edge AI",
+          "Simulation"
+        ]
+      },
+      {
+        "title": "Building Robust and Domain-Adapted Tabular Foundation Models",
+        "url": "https://huggingface.co/blog/ibm-research/rad-tfm",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Presents architectural designs for domain-adapted tabular foundation models that handle missing data and schema variations natively. This offers a robust alternative to tree-based models for enterprise analytics.",
+        "tags": [
+          "Tabular Data",
+          "Foundation Models",
+          "Enterprise AI"
+        ]
+      },
+      {
+        "title": "Introducing Diffusers.js: local image, video and music generation in your browser",
+        "url": "https://huggingface.co/blog/diffusersjs",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Launches Diffusers.js, enabling direct browser execution of generative models using WebGPU for local inference. Developers can build client-side multimedia generation tools without server backends.",
+        "tags": [
+          "WebGPU",
+          "Diffusion Models",
+          "JavaScript"
+        ]
+      },
+      {
+        "title": "Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB",
+        "url": "https://huggingface.co/blog/phonon-small",
+        "source": "Hugging Face - Blog",
+        "short_summary": "Open-sources ultra-compact Text-to-Speech models ranging between 12 MB and 22 MB in size. These weights are optimized for ultra-low latency edge speech synthesis and embedded systems.",
+        "tags": [
+          "TTS",
+          "Audio",
+          "Edge AI"
+        ]
+      },
+      {
+        "title": "How we built Intelligent UI in ChatGPT",
+        "url": "https://openai.com/index/how-we-built-intelligent-ui",
+        "source": "OpenAI News",
+        "short_summary": "Details the technical stack behind ChatGPT's Intelligent UI, featuring a server-side compiler and client runtime. The architecture dynamically renders platform-native components based on model outputs.",
+        "tags": [
+          "UI Architecture",
+          "Compilers",
+          "Runtime"
+        ]
+      },
+      {
+        "title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "url": "https://openai.com/index/introducing-gpt-live-1-2",
+        "source": "OpenAI News",
+        "short_summary": "Releases GPT-Live-1.2 supporting native full-duplex video processing through the API. The model processes live visual streams concurrently with bidirectional audio interactions.",
+        "tags": [
+          "Multimodal",
+          "Real-Time",
+          "API"
+        ]
+      },
+      {
+        "title": "From better models to faster inference with Etched",
+        "url": "https://openai.com/index/faster-inference-with-etched",
+        "source": "OpenAI News",
+        "short_summary": "Outlines an infrastructure optimization sprint where custom hardware kernels were built for transformer models on Etched chips. The collaboration achieved near-ceiling performance utilization in under 28 hours.",
+        "tags": [
+          "Hardware",
+          "Inference",
+          "Optimization"
+        ]
+      },
+      {
+        "title": "Dynamic Weird Machine Programming",
+        "url": "https://openai.com/index/dynamic-weird-machine-programming",
+        "source": "OpenAI News",
+        "short_summary": "Explores using specialized cyber models and dynamic weird machine programming to analyze complex memory corruption bugs. Demonstrates advanced security assessment techniques on real-world HTTP parsers.",
+        "tags": [
+          "Cybersecurity",
+          "Code Analysis",
+          "Vulnerabilities"
+        ]
+      },
+      {
+        "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+        "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+        "source": "Google DeepMind News",
+        "short_summary": "Details the streaming architecture behind Gemini Live Duplex 1 for sub-second, natural voice interaction. The system handles interruptions and conversational turn-taking via low-latency audio models.",
+        "tags": [
+          "Speech-to-Speech",
+          "Streaming",
+          "Low Latency"
+        ]
+      },
+      {
+        "title": "Lyria 4: Evolving music generation into co-production",
+        "url": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+        "source": "Google DeepMind News",
+        "short_summary": "Releases Lyria 4, featuring fine-grained stem separation and structural control for AI music generation workflows. The model targets professional audio production pipelines with precise DAW integration.",
+        "tags": [
+          "Audio Generation",
+          "Music AI",
+          "Generative Models"
+        ]
+      },
+      {
+        "title": "Gemini Decision 2: A frontier decision model",
+        "url": "https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/",
+        "source": "Google DeepMind News",
+        "short_summary": "Introduces Gemini Decision 2, an architecture optimized for multi-step enterprise optimization and operational decision-making. It combines symbolic planning search with neural heuristic evaluation.",
+        "tags": [
+          "Decision Making",
+          "Planning",
+          "Enterprise AI"
+        ]
+      },
+      {
+        "title": "Easing power grid congestion",
+        "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+        "source": "Google DeepMind News",
+        "short_summary": "Deploys CANOS-PST and CANOS-Switch models to solve optimal power flow equations at millisecond scale. These neural controllers help grid operators mitigate transmission congestion dynamically.",
+        "tags": [
+          "Energy Systems",
+          "Optimization",
+          "Control Systems"
+        ]
+      },
+      {
+        "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+        "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+        "source": "Google DeepMind News",
+        "short_summary": "Expands AlphaFold to structurally map the kinome across multiple species at atomic resolution. This structural dataset uncovers conserved mechanisms in cellular signal transduction.",
+        "tags": [
+          "Structural Biology",
+          "AlphaFold",
+          "Proteomics"
+        ]
+      },
+      {
+        "title": "CellGemma: Predicting cell responses to help accelerate cancer research",
+        "url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+        "source": "Google DeepMind News",
+        "short_summary": "Releases CellGemma, a specialized biological model built to predict cellular phenotypic responses to drug perturbations. The architecture provides high predictive accuracy for oncology drug discovery.",
+        "tags": [
+          "Bioinformatics",
+          "Genomics",
+          "Drug Discovery"
+        ]
       }
     ],
-    "dev_hacks": [],
-    "engineering_blogs": [],
-    "market_infra": []
+    "dev_hacks": [
+      {
+        "title": "Search open data portals and import data into Datasette",
+        "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+        "source": "Simon Willison's Weblog",
+        "short_summary": "Two new plugins enable searching Socrata open data portals and direct UI import of JSON, CSV, or TSV files into Datasette. Developers can test these workflows entirely in-browser using Datasette Lite.",
+        "tags": [
+          "Datasette",
+          "Open Data",
+          "WebAssembly"
+        ]
+      },
+      {
+        "title": "ijson-pyodide: Streaming JSON parser for WebAssembly",
+        "url": "https://simonwillison.net/2026/Dec/18/ijson-pyodide/",
+        "source": "Simon Willison's Weblog",
+        "short_summary": "A Pyodide-compatible wheel has been published for ijson to support streaming JSON parsing inside WebAssembly environments. This serves as an essential stop-gap dependency for running data tools in browser-based Python runtimes.",
+        "tags": [
+          "Pyodide",
+          "WebAssembly",
+          "Python"
+        ]
+      },
+      {
+        "title": "datasette-unsafe-root-for-all for local development sessions",
+        "url": "https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/",
+        "source": "Simon Willison's Weblog",
+        "short_summary": "A tiny utility plugin automatically grants root sessions for all requests on local development servers. It streamlines plugin testing when running via modern ephemeral execution tools like uvx.",
+        "tags": [
+          "Datasette",
+          "Python",
+          "Developer Tools"
+        ]
+      },
+      {
+        "title": "Datasette Paper: Collaborative Markdown documents inside Datasette",
+        "url": "https://simonwillison.net/2026/Dec/17/datasette-paper/",
+        "source": "Simon Willison's Weblog",
+        "short_summary": "A new collaborative markdown editing plugin for Datasette allows multiple authors to edit documents simultaneously. It features embedded interactive widgets and custom SQL query execution via slash commands.",
+        "tags": [
+          "Datasette",
+          "Markdown",
+          "SQL"
+        ]
+      },
+      {
+        "title": "re2-pyodide: Safe regular expressions in WebAssembly",
+        "url": "https://simonwillison.net/2026/Dec/17/re2-pyodide/",
+        "source": "Simon Willison's Weblog",
+        "short_summary": "Google's RE2 regular expression library is now packaged as an Emscripten wheel for Pyodide. This prevents catastrophic backtracking vulnerabilities when processing untrusted user regex patterns in browser-based tools.",
+        "tags": [
+          "WebAssembly",
+          "Python",
+          "Security"
+        ]
+      },
+      {
+        "title": "HarnessKG: Evolving Hypergraph Memory for LLM Context Engineering",
+        "url": "https://arxiv.org/abs/2612.19018",
+        "source": "Hacker News - Newest: \"\"LLM\" \"RAG\" \"Agent\"\"",
+        "short_summary": "HarnessKG introduces an evolving hypergraph memory architecture designed to enhance context engineering for large language models. It provides structured memory representation to improve multi-turn agent reasoning and retrieval.",
+        "tags": [
+          "RAG",
+          "LLM",
+          "Memory Architecture"
+        ]
+      },
+      {
+        "title": "Browser in the Agent API by Perplexity",
+        "url": "https://www.perplexity.ai/hub/blog/introducing-the-browser-in-the-agent-api",
+        "source": "Hacker News - Newest: \"\"LLM\" \"RAG\" \"Agent\"\"",
+        "short_summary": "Perplexity introduces a browser API tailored for AI agents to interact with dynamic web applications. It simplifies the extraction and interaction pipeline for autonomous web-scraping agents.",
+        "tags": [
+          "Agents",
+          "API",
+          "Web Scraping"
+        ]
+      },
+      {
+        "title": "LLM Memory Calculator by Sebastian Raschka",
+        "url": "https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/",
+        "source": "Hacker News - Newest: \"\"LLM\" \"RAG\" \"Agent\"\"",
+        "short_summary": "An architectural calculator helps developers estimate VRAM and RAM requirements for large language models during inference and fine-tuning. It breaks down memory consumption across model weights, gradients, and optimizer states.",
+        "tags": [
+          "LLM",
+          "Architecture",
+          "VRAM"
+        ]
+      },
+      {
+        "title": "Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning",
+        "url": "https://arxiv.org/abs/2509.24372",
+        "source": "Hacker News - Newest: \"\"LLM\" \"RAG\" \"Agent\"\"",
+        "short_summary": "This research paper explores scaling evolution strategies as an alternative to traditional reinforcement learning for fine-tuning LLMs. It presents compute-efficient approaches for optimizing model weights without backpropagation.",
+        "tags": [
+          "Fine-Tuning",
+          "LLM",
+          "Machine Learning"
+        ]
+      }
+    ],
+    "engineering_blogs": [
+      {
+        "title": "Generative Recommendation at Netflix with Semantic IDs",
+        "url": "https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "Netflix explores how large language models can directly recommend titles by utilizing Semantic IDs to bridge a model's understanding with items lacking prior viewing history. This approach maps media metadata and cold-start items into discrete token spaces for generative recommenders.",
+        "tags": [
+          "LLM",
+          "Recommendation Systems",
+          "Semantic IDs"
+        ]
+      },
+      {
+        "title": "Isolating, observing and controlling AI agents",
+        "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "Netflix outlines an infrastructure approach to sandbox heterogeneous AI agent harnesses without slowing down internal developers. The solution secures unbounded attack surfaces while letting teams select models and agent runtimes suited to their workflows.",
+        "tags": [
+          "Security",
+          "AI Agents",
+          "Infrastructure"
+        ]
+      },
+      {
+        "title": "How Netflix Sees Inside GenAI Requests",
+        "url": "https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "Netflix details a centralized gateway architecture designed to inspect application payloads, prompts, and tool calls sent to generative AI models. The capture pipeline abstracts offline analysis data collection without adding serving latency overhead.",
+        "tags": [
+          "Observability",
+          "GenAI",
+          "Gateways"
+        ]
+      },
+      {
+        "title": "Inference in Netflix’s Model Serving: From Classical ML to LLMs",
+        "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-28ba6b9b08f1?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "Netflix migrated its model inference engine from in-process JVM execution to a unified, scalable service architecture powered by Triton and the Open Inference Protocol. This shift prevents resource contention and supports compute-heavy modern machine learning runtimes.",
+        "tags": [
+          "MLOps",
+          "Model Serving",
+          "Triton"
+        ]
+      },
+      {
+        "title": "How Netflix Turns Low-Fidelity Media into Production-Grade HDR with GlowNet",
+        "url": "https://netflixtechblog.com/how-netflix-turns-low-fidelity-media-into-production-grade-hdr-with-glownet-a13b8b1ae8da?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "GlowNet is a deep learning image and video enhancement model that elevates low-fidelity media into production-grade high dynamic range assets. The neural network generates sufficient bit depth and color information to survive professional color grading pipelines.",
+        "tags": [
+          "Computer Vision",
+          "Video Processing",
+          "Deep Learning"
+        ]
+      },
+      {
+        "title": "Making Failure Diagnosis Reliable with Pensive AI",
+        "url": "https://netflixtechblog.com/making-failure-diagnosis-reliable-with-pensive-ai-6b0811a1c015?source=rss----2615bd06b42e---4",
+        "source": "Netflix TechBlog - Medium",
+        "short_summary": "Netflix built Pensive AI to parse logs across execution engines like Spark and Trino to automatically diagnose workload failures at scale. The system isolates the root cause between platform issues and user code, streamlining retry and escalation logic.",
+        "tags": [
+          "AI",
+          "Debugging",
+          "Distributed Systems"
+        ]
+      },
+      {
+        "title": "Observing BGP during an RPKI outage",
+        "url": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare analyzes how a renewed RPKI Trust Anchor certificate disrupted BGP routing across networks during a real-world outage event. The post reviews the incident telemetry and suggests architectural mitigations for routing security infrastructure.",
+        "tags": [
+          "Networking",
+          "BGP",
+          "Security"
+        ]
+      },
+      {
+        "title": "You can't leak an OIDC token your Worker never sees: OIDC bindings for Workers",
+        "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare introduces OIDC bindings for Workers, allowing serverless applications to authenticate directly with providers like AWS and OpenAI without exposing raw tokens to code or logs. This design eliminates static API keys and protects short-lived access credentials.",
+        "tags": [
+          "Serverless",
+          "Security",
+          "Authentication"
+        ]
+      },
+      {
+        "title": "So much crawling goes to waste. We looked at how to make it smarter.",
+        "url": "https://blog.cloudflare.com/crawler-waste-freshness/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare analyzes web crawling patterns and discovers that approximately one-third of bot requests fetch static, unchanged resources. The analysis proposes proactive freshness signals to prevent redundant requests and conserve infrastructure bandwidth.",
+        "tags": [
+          "Web Crawling",
+          "Caching",
+          "Performance"
+        ]
+      },
+      {
+        "title": "Programmable Flow Protection is now generally available",
+        "url": "https://blog.cloudflare.com/programmable-flow-protection-ga/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare's Programmable Flow Protection is now generally available for Magic Transit, enabling developers to filter custom UDP traffic using verified C programs. Rules are verified via pfp-verifier to ensure safety and performance for real-time media and gaming traffic.",
+        "tags": [
+          "Networking",
+          "Security",
+          "C"
+        ]
+      },
+      {
+        "title": "Open-sourcing Infire: Lessons from building an inference engine in Rust",
+        "url": "https://blog.cloudflare.com/open-sourcing-infire/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare open-sources Infire, a high-performance LLM inference engine built in Rust featuring disaggregated prefill over RDMA. The architecture achieves up to 44% faster prefill speeds than SGLang on large language models.",
+        "tags": [
+          "Rust",
+          "LLM",
+          "Inference Engine"
+        ]
+      },
+      {
+        "title": "What we learned from scaling Git to 40 million repos in 3 months",
+        "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloudflare details the architectural scaling challenges and storage strategies involved in pushing Cloudflare Artifacts to handle over 40 million repositories. The post covers metadata management, synchronization overhead, and consistency at scale.",
+        "tags": [
+          "Git",
+          "Storage",
+          "Scaling"
+        ]
+      },
+      {
+        "title": "Introducing Cloud Workload Security: A policy check before cloud changes",
+        "url": "https://blog.cloudflare.com/introducing-cloud-workload-security/",
+        "source": "Cloudflare Blog",
+        "short_summary": "Cloud Workload Security intercepts and evaluates AWS, Google Cloud, and Cloudflare API calls before execution to block cloud misconfigurations proactively. This shifts security posture left by enforcing infrastructure policies inline rather than detecting drift post-deployment.",
+        "tags": [
+          "Cloud Security",
+          "DevSecOps",
+          "Infrastructure"
+        ]
+      }
+    ],
+    "market_infra": [
+      {
+        "title": "The Battle for the Context Layer: Why Databricks Open-Sourced Unity Ontology",
+        "url": "https://latent.space/p/databricks-unity-ontology/",
+        "source": "Latent Space",
+        "short_summary": "Databricks has open-sourced Unity Ontology to serve as the unified context layer for enterprise AI agents and data platforms. This architecture aims to resolve context fragmentation across disparate enterprise data sources for agents.",
+        "tags": [
+          "Data Platforms",
+          "Context Layer",
+          "Enterprise Agents"
+        ]
+      },
+      {
+        "title": "How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest",
+        "url": "https://latent.space/p/harbor/",
+        "source": "Latent Space",
+        "short_summary": "An architectural deep-dive into how Harbor emerged as a standard benchmark and evaluation framework for complex AI coding and terminal agents. It explores the core design patterns required for reliable, reproducible agent evaluation.",
+        "tags": [
+          "Agent Evals",
+          "Benchmarking",
+          "Infrastructure"
+        ]
+      },
+      {
+        "title": "Understanding Positional Embeddings in Modern LLMs",
+        "url": "https://magazine.sebastianraschka.com/p/understanding-positional-embeddings",
+        "source": "Ahead of AI",
+        "short_summary": "A technical breakdown of how modern large language models represent token positions across varying sequence lengths. It evaluates the mathematical foundations and architectural implications of different embedding methods.",
+        "tags": [
+          "LLM Architecture",
+          "Positional Embeddings",
+          "Transformers"
+        ]
+      },
+      {
+        "title": "Building Reasoning Models from the Ground Up: A Full Video Course",
+        "url": "https://magazine.sebastianraschka.com/p/building-reasoning-models",
+        "source": "Ahead of AI",
+        "short_summary": "A comprehensive code-focused guide covering the implementation of inference-time scaling, reinforcement learning, and model distillation in PyTorch. It provides practical engineering patterns for building and evaluating internal reasoning pathways.",
+        "tags": [
+          "PyTorch",
+          "Reinforcement Learning",
+          "Inference Scaling"
+        ]
+      },
+      {
+        "title": "GPT-6 Astra, Looped Transformers, and Hidden Reasoning",
+        "url": "https://magazine.sebastianraschka.com/p/gpt-6-astra-looped-transformers-and",
+        "source": "Ahead of AI",
+        "short_summary": "An analysis of recurrent depth mechanics and hidden chains of thought enabled by looping transformer blocks. The article covers how parameter-efficient model scaling can be achieved through iterative weight sharing.",
+        "tags": [
+          "Transformers",
+          "Recurrent Depth",
+          "Model Architecture"
+        ]
+      },
+      {
+        "title": "How Claude Watermarks AI-Generated Text",
+        "url": "https://magazine.sebastianraschka.com/p/claude-watermarking",
+        "source": "Ahead of AI",
+        "short_summary": "An exploration of cryptographic and statistical token sampling techniques used to embed verifiable watermarks in model outputs. It examines both the algorithmic implementation and the vulnerability of these methods to removal.",
+        "tags": [
+          "Token Sampling",
+          "Security",
+          "LLM Watermarking"
+        ]
+      },
+      {
+        "title": "Building an AI Text Detector From Scratch",
+        "url": "https://magazine.sebastianraschka.com/p/ai-detector-from-scratch",
+        "source": "Ahead of AI",
+        "short_summary": "A hands-on implementation of an end-to-end classifier trained to identify machine-generated text using custom datasets and reinforcement learning via verifiable rewards. It includes code for local deployment and training pipelines.",
+        "tags": [
+          "Classification",
+          "Model Training",
+          "RLVR"
+        ]
+      },
+      {
+        "title": "Controlling Reasoning Effort in LLMs",
+        "url": "https://magazine.sebastianraschka.com/p/controlling-reasoning-effort-in-llms",
+        "source": "Ahead of AI",
+        "short_summary": "A technical review of mechanisms that allow developers to dynamically scale reasoning compute at inference time. It details how models are trained to shift between distinct low-, medium-, and high-effort execution modes.",
+        "tags": [
+          "Inference Optimization",
+          "Reasoning Effort",
+          "Compute Scaling"
+        ]
+      },
+      {
+        "title": "Recent Developments in LLM Architectures: KV Sharing, mHC, and Compressed Attention",
+        "url": "https://magazine.sebastianraschka.com/p/recent-developments-in-llm-architectures",
+        "source": "Ahead of AI",
+        "short_summary": "A survey of modern architectural optimizations including KV cache sharing, multi-head compression, and advanced attention variants. These techniques drastically reduce memory overhead and latency during long-context processing.",
+        "tags": [
+          "KV Cache",
+          "Compressed Attention",
+          "Long-Context"
+        ]
+      }
+    ]
   },
   "companies": [
-    "OpenAI", "Anthropic", "Google DeepMind", "Meta AI",
-    "Netflix", "Uber", "Stripe", "Cloudflare", "Databricks",
-    "Shopify", "Airbnb", "Razorpay", "Swiggy", "Zomato"
+    "OpenAI",
+    "Anthropic",
+    "Google DeepMind",
+    "Meta AI",
+    "Netflix",
+    "Uber",
+    "Stripe",
+    "Cloudflare",
+    "Databricks",
+    "Shopify",
+    "Airbnb",
+    "Razorpay",
+    "Swiggy",
+    "Zomato"
   ]
 }
