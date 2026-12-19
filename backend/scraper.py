@@ -88,10 +88,13 @@ def fetch_raw_entries(feed_urls: list[str], limit_per_feed: int = 15) -> list[di
 
 
 def validate_curated_items(
-    items: Any, candidate_lookup: dict[str, dict[str, Any]], max_items: int
+    items: Any,
+    candidate_lookup: dict[str, dict[str, Any]] | None = None,
+    max_items: int = 20,
 ) -> list[dict[str, Any]]:
     if not isinstance(items, list):
         return []
+    lookup = candidate_lookup or {}
     valid: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
 
@@ -103,7 +106,7 @@ def validate_curated_items(
             continue
         seen_urls.add(url)
 
-        orig = candidate_lookup.get(url, {})
+        orig = lookup.get(url, {})
         title = clean_header_text(str(item.get("title", ""))) or orig.get("title", "")
         summary = clean_header_text(str(item.get("short_summary", "")))
         if not title or not summary:
@@ -167,10 +170,51 @@ def curate_with_gemini(
     )
     try:
         parsed = json.loads(response.text)
-        return validate_curated_items(parsed, candidate_lookup, max_items=max_items)
+        return validate_curated_items(parsed, candidate_lookup=candidate_lookup, max_items=max_items)
     except Exception as exc:
         logger.error("Gemini JSON parse error for %s: %s", category, exc)
         return []
+
+
+def discover_trending_companies(
+    client: Any, base_companies: list[str], curated_by_tab: dict[str, list[dict[str, Any]]]
+) -> list[str]:
+    headlines = []
+    for items in curated_by_tab.values():
+        for it in items[:15]:
+            headlines.append(it.get("title", ""))
+
+    if not headlines:
+        return base_companies
+
+    prompt = (
+        "From these recent AI engineering headlines, extract up to 8 notable tech/AI companies actively shipping or publishing AI work.\n"
+        "Return ONLY a JSON array of clean company names (e.g. ["Mistral AI", "Perplexity", "Cohere"]).\n\n"
+        f"Headlines:\n{json.dumps(headlines, ensure_ascii=False)}"
+    )
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.1,
+            ),
+        )
+        discovered = json.loads(response.text)
+        if not isinstance(discovered, list):
+            return base_companies
+        merged = list(base_companies)
+        seen_lower = {c.lower() for c in merged}
+        for name in discovered:
+            clean_name = clean_header_text(str(name))
+            if clean_name and len(clean_name) <= 35 and clean_name.lower() not in seen_lower:
+                merged.append(clean_name)
+                seen_lower.add(clean_name.lower())
+        return merged
+    except Exception as exc:
+        logger.warning("Company auto-discovery skipped: %s", exc)
+        return base_companies
 
 
 def run_pipeline(sources_path: str = "backend/sources.json", output_path: str = "docs/feed.json") -> dict[str, Any]:
@@ -193,6 +237,10 @@ def run_pipeline(sources_path: str = "backend/sources.json", output_path: str = 
         raw = fetch_raw_entries(urls)
         output["categories"][tab_key] = curate_with_gemini(client, tab_key, raw, max_items=20)
         time.sleep(4)
+
+    output["companies"] = discover_trending_companies(
+        client, config.get("companies", []), output["categories"]
+    )
 
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
