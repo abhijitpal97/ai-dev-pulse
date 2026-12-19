@@ -817,7 +817,7 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
       _error = null;
     });
     final cache = Hive.box('deep_cache');
-    final cacheKey = 'company_list_v2_${widget.companyName.toLowerCase()}';
+    final cacheKey = 'company_list_v3_${widget.companyName.toLowerCase()}';
     final cached = cache.get(cacheKey);
     if (cached != null) {
       final decoded = (jsonDecode(cached.toString()) as List<dynamic>)
@@ -883,7 +883,7 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
             tooltip: 'Refresh Initiatives',
             icon: const Icon(Icons.refresh),
             onPressed: () async {
-              await Hive.box('deep_cache').delete('company_list_v2_${widget.companyName.toLowerCase()}');
+              await Hive.box('deep_cache').delete('company_list_v3_${widget.companyName.toLowerCase()}');
               _loadInitiatives();
             },
           ),

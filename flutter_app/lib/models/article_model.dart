@@ -1,8 +1,11 @@
+import '../services/gemini_service.dart';
+
 class ArticleItem {
   final String title;
   final String url;
   final String source;
   final String shortSummary;
+  final String published;
   final List<String> tags;
   final int? savedAtMillis;
 
@@ -11,16 +14,18 @@ class ArticleItem {
     required this.url,
     required this.source,
     required this.shortSummary,
+    this.published = '',
     this.tags = const [],
     this.savedAtMillis,
   });
 
   factory ArticleItem.fromJson(Map<String, dynamic> json) {
     return ArticleItem(
-      title: json['title']?.toString() ?? 'Untitled',
+      title: GeminiService.cleanHeader(json['title']?.toString() ?? 'Untitled'),
       url: json['url']?.toString() ?? '',
-      source: json['source']?.toString() ?? 'Tech Source',
+      source: GeminiService.cleanHeader(json['source']?.toString() ?? 'Tech Source'),
       shortSummary: json['short_summary']?.toString() ?? '',
+      published: json['published']?.toString() ?? '',
       tags: (json['tags'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
       savedAtMillis: json['savedAt'] as int?,
     );
@@ -31,6 +36,7 @@ class ArticleItem {
         'url': url,
         'source': source,
         'short_summary': shortSummary,
+        if (published.isNotEmpty) 'published': published,
         'tags': tags,
         if (savedAtMillis != null) 'savedAt': savedAtMillis,
       };
