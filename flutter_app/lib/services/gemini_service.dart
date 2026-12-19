@@ -6,7 +6,7 @@ class GeminiService {
   GeminiService(this.apiKey);
 
   static const _endpoint =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
   Future<String> _generate(String prompt) async {
     if (apiKey.trim().isEmpty) {
