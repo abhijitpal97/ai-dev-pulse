@@ -189,7 +189,7 @@ def discover_trending_companies(
 
     prompt = (
         "From these recent AI engineering headlines, extract up to 8 notable tech/AI companies actively shipping or publishing AI work.\n"
-        "Return ONLY a JSON array of clean company names (e.g. ["Mistral AI", "Perplexity", "Cohere"]).\n\n"
+        'Return ONLY a JSON array of clean company names (e.g. ["Mistral AI", "Perplexity", "Cohere"]).\n\n'
         f"Headlines:\n{json.dumps(headlines, ensure_ascii=False)}"
     )
     try:
