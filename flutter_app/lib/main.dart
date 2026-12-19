@@ -47,6 +47,19 @@ Future<void> main() async {
   runApp(const AiDevPulseApp());
 }
 
+Future<void> openExternalOrInAppUrl(String rawUrl, {String fallbackQuery = ''}) async {
+  final target = rawUrl.startsWith('http://') || rawUrl.startsWith('https://')
+      ? rawUrl
+      : 'https://www.google.com/search?q=${Uri.encodeComponent(fallbackQuery)}';
+  final uri = Uri.tryParse(target);
+  if (uri != null) {
+    final launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    if (!launched) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+}
+
 class AiDevPulseApp extends StatelessWidget {
   const AiDevPulseApp({super.key});
 
@@ -304,6 +317,7 @@ Future<void> showSummarizeChoiceDialog({
   required String title,
   required String url,
   required String snippet,
+  String? precomputedBreakdown,
 }) async {
   final choice = await showDialog<String>(
     context: context,
@@ -343,6 +357,7 @@ Future<void> showSummarizeChoiceDialog({
       url: url,
       snippet: snippet,
       autoPlayVoice: choice == 'voice',
+      precomputedBreakdown: precomputedBreakdown,
     ),
   );
 }
@@ -364,12 +379,7 @@ class _ArticleCardState extends State<ArticleCard> {
   Future<void> _openUrl() async {
     await _readBox.put(widget.item.url, true);
     setState(() {});
-    final uri = Uri.tryParse(widget.item.url);
-    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-    } else {
-      _handleLongPress();
-    }
+    await openExternalOrInAppUrl(widget.item.url, fallbackQuery: widget.item.title);
   }
 
   Future<void> _handleLongPress() async {
@@ -526,6 +536,7 @@ class DeepBreakdownSheet extends StatefulWidget {
   final String url;
   final String snippet;
   final bool autoPlayVoice;
+  final String? precomputedBreakdown;
 
   const DeepBreakdownSheet({
     super.key,
@@ -533,6 +544,7 @@ class DeepBreakdownSheet extends StatefulWidget {
     required this.url,
     required this.snippet,
     this.autoPlayVoice = false,
+    this.precomputedBreakdown,
   });
 
   @override
@@ -551,8 +563,22 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
   }
 
   Future<void> _loadBreakdown() async {
+    if (widget.precomputedBreakdown != null && widget.precomputedBreakdown!.isNotEmpty) {
+      setState(() {
+        _breakdown = widget.precomputedBreakdown;
+        _loading = false;
+      });
+      if (widget.autoPlayVoice) {
+        audioHandler.playSingle(
+          AudioArticleItem(id: widget.url, title: widget.title, spokenText: widget.precomputedBreakdown!),
+        );
+      }
+      return;
+    }
+
     final cache = Hive.box('deep_cache');
-    final cached = cache.get(widget.url);
+    final cacheKey = 'deep_${widget.title}_${widget.url}';
+    final cached = cache.get(cacheKey);
     if (cached != null) {
       final text = cached.toString();
       setState(() {
@@ -569,7 +595,7 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
       const storage = FlutterSecureStorage();
       final key = await storage.read(key: 'gemini_api_key') ?? '';
       final result = await GeminiService(key).getDeepBreakdown(widget.title, widget.url, widget.snippet);
-      await cache.put(widget.url, result);
+      await cache.put(cacheKey, result);
       if (mounted) {
         setState(() {
           _breakdown = result;
@@ -605,6 +631,11 @@ class _DeepBreakdownSheetState extends State<DeepBreakdownSheet> {
                     widget.title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Open Source URL',
+                  icon: const Icon(Icons.open_in_new),
+                  onPressed: () => openExternalOrInAppUrl(widget.url, fallbackQuery: widget.title),
                 ),
                 if (_breakdown != null) ...[
                   IconButton.filled(
@@ -744,7 +775,7 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
       _error = null;
     });
     final cache = Hive.box('deep_cache');
-    final cacheKey = 'company_list_${widget.companyName.toLowerCase()}';
+    final cacheKey = 'company_list_v2_${widget.companyName.toLowerCase()}';
     final cached = cache.get(cacheKey);
     if (cached != null) {
       final decoded = (jsonDecode(cached.toString()) as List<dynamic>)
@@ -778,30 +809,23 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
     }
   }
 
-  void _openInitiativeDetail(Map<String, String> item, {bool askMode = false}) {
+  String _urlFor(Map<String, String> item) {
+    final raw = item['url'] ?? '';
+    if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+    return 'https://www.google.com/search?q=${Uri.encodeComponent("${widget.companyName} ${item['title']} AI engineering")}';
+  }
+
+  void _openInitiativeLongPress(Map<String, String> item) {
     final title = '${widget.companyName}: ${item['title']}';
-    final pseudoUrl = 'company://${widget.companyName}/${item['title']}';
+    final url = _urlFor(item);
     final snippet = item['summary'] ?? '';
 
-    if (askMode) {
-      showSummarizeChoiceDialog(
-        context: context,
-        title: title,
-        url: pseudoUrl,
-        snippet: snippet,
-      );
-    } else {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => DeepBreakdownSheet(
-          title: title,
-          url: pseudoUrl,
-          snippet: snippet,
-          autoPlayVoice: false,
-        ),
-      );
-    }
+    showSummarizeChoiceDialog(
+      context: context,
+      title: title,
+      url: url,
+      snippet: snippet,
+    );
   }
 
   @override
@@ -817,7 +841,7 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
             tooltip: 'Refresh Initiatives',
             icon: const Icon(Icons.refresh),
             onPressed: () async {
-              await Hive.box('deep_cache').delete('company_list_${widget.companyName.toLowerCase()}');
+              await Hive.box('deep_cache').delete('company_list_v2_${widget.companyName.toLowerCase()}');
               _loadInitiatives();
             },
           ),
@@ -840,15 +864,20 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
                       itemCount: _initiatives.length,
                       itemBuilder: (_, idx) {
                         final item = _initiatives[idx];
-                        final pseudoUrl = 'company://${widget.companyName}/${item['title']}';
-                        final isSaved = box.containsKey(pseudoUrl);
+                        final itemUrl = _urlFor(item);
+                        final isSaved = box.containsKey(itemUrl);
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 10),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
-                            onTap: () => _openInitiativeDetail(item, askMode: false),
-                            onLongPress: () => _openInitiativeDetail(item, askMode: true),
+                            // Single tap -> opens the read/blog URL directly (matches Daily Feed)
+                            onTap: () => openExternalOrInAppUrl(
+                              itemUrl,
+                              fallbackQuery: '${widget.companyName} ${item['title']} AI engineering',
+                            ),
+                            // Long tap -> opens Read or Voice summary popup (matches Daily Feed)
+                            onLongPress: () => _openInitiativeLongPress(item),
                             child: Padding(
                               padding: const EdgeInsets.all(14),
                               child: Column(
@@ -862,9 +891,17 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
                                       ),
                                       const Spacer(),
                                       IconButton(
+                                        tooltip: 'Open Read URL',
+                                        icon: const Icon(Icons.open_in_new, size: 20),
+                                        onPressed: () => openExternalOrInAppUrl(
+                                          itemUrl,
+                                          fallbackQuery: '${widget.companyName} ${item['title']} AI engineering',
+                                        ),
+                                      ),
+                                      IconButton(
                                         tooltip: 'Summarize (Read or Voice)',
                                         icon: const Icon(Icons.psychology),
-                                        onPressed: () => _openInitiativeDetail(item, askMode: true),
+                                        onPressed: () => _openInitiativeLongPress(item),
                                       ),
                                       IconButton(
                                         tooltip: isSaved ? 'Remove from Saved' : 'Save Initiative',
@@ -875,7 +912,7 @@ class _CompanyInitiativesScreenState extends State<CompanyInitiativesScreen> {
                                         onPressed: () async {
                                           final nowSaved = await bookmarkService.toggleSave({
                                             'title': '${widget.companyName}: ${item['title']}',
-                                            'url': pseudoUrl,
+                                            'url': itemUrl,
                                             'source': widget.companyName,
                                             'short_summary': item['summary'] ?? '',
                                             'tags': [item['tag'] ?? 'CompanyAI'],
@@ -952,6 +989,24 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
     }
   }
 
+  String _surpriseUrl() {
+    if (_insight == null) return '';
+    final raw = _insight!['url'] ?? '';
+    if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+    return 'https://www.google.com/search?q=${Uri.encodeComponent("${_insight!['title']} AI engineering")}';
+  }
+
+  void _openSurpriseLongPress() {
+    if (_insight == null) return;
+    showSummarizeChoiceDialog(
+      context: context,
+      title: _insight!['title']!,
+      url: _surpriseUrl(),
+      snippet: _insight!['summary'] ?? '',
+      precomputedBreakdown: _insight!['deep_breakdown'] ?? '',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bookmarkService = BookmarkService();
@@ -959,7 +1014,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.78,
+      initialChildSize: 0.80,
       builder: (_, scrollCtrl) => Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -986,18 +1041,53 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
                       ? Center(child: SelectableText(_error!))
                       : SingleChildScrollView(
                           controller: scrollCtrl,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _insight?['title'] ?? '',
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            // Single tap -> opens the read/reference URL directly
+                            onTap: () => openExternalOrInAppUrl(
+                              _surpriseUrl(),
+                              fallbackQuery: '${_insight?['title']} AI engineering',
+                            ),
+                            // Long tap -> opens Read or Voice summary popup
+                            onLongPress: _openSurpriseLongPress,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _insight?['title'] ?? '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge
+                                              ?.copyWith(fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Open Read URL',
+                                        icon: const Icon(Icons.open_in_new),
+                                        onPressed: () => openExternalOrInAppUrl(
+                                          _surpriseUrl(),
+                                          fallbackQuery: '${_insight?['title']} AI engineering',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Tap to open source URL â€¢ Long-press for Read/Voice summary',
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.tealAccent),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(_insight?['summary'] ?? '', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                  const SizedBox(height: 12),
+                                  Text(_insight?['deep_breakdown'] ?? ''),
+                                ],
                               ),
-                              const SizedBox(height: 8),
-                              Text(_insight?['summary'] ?? '', style: const TextStyle(fontWeight: FontWeight.w500)),
-                              const SizedBox(height: 12),
-                              SelectableText(_insight?['deep_breakdown'] ?? ''),
-                            ],
+                            ),
                           ),
                         ),
             ),
@@ -1005,22 +1095,16 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet> {
               ValueListenableBuilder(
                 valueListenable: savedBox.listenable(),
                 builder: (context, Box box, _) {
-                  final surpriseUrl = 'surprise://${_insight!['title']}';
+                  final surpriseUrl = _surpriseUrl();
                   final isSaved = box.containsKey(surpriseUrl);
 
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton.icon(
-                        onPressed: () => audioHandler.playSingle(
-                          AudioArticleItem(
-                            id: 'surprise_${DateTime.now().millisecondsSinceEpoch}',
-                            title: _insight!['title']!,
-                            spokenText: '${_insight!['summary']}. ${_insight!['deep_breakdown']}',
-                          ),
-                        ),
-                        icon: const Icon(Icons.volume_up),
-                        label: const Text('Listen'),
+                        onPressed: _openSurpriseLongPress,
+                        icon: const Icon(Icons.psychology),
+                        label: const Text('Summarize'),
                       ),
                       ElevatedButton.icon(
                         onPressed: () async {

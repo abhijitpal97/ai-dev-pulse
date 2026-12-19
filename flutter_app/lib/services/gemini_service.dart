@@ -74,13 +74,15 @@ Keep it concise, practical, and free of fluff.
     final prompt = '''
 List 6 to 8 distinct, real-world AI / Machine Learning initiatives, products, models, or engineering systems built by $companyName.
 Focus on concrete software engineering and AI architecture initiatives rather than generic PR.
+Include a real official engineering blog URL, documentation URL, or research URL for each initiative (or a valid Google search URL https://www.google.com/search?q=... if an exact blog link is uncertain).
 
 Return ONLY a valid JSON array of objects with exact keys:
 [
   {
     "title": "Short initiative or system name",
     "summary": "1-2 sentence technical overview of what it solves",
-    "tag": "e.g. GenAI, RecSys, Infra, Search, Agents"
+    "tag": "e.g. GenAI, RecSys, Infra, Search, Agents",
+    "url": "https://..."
   }
 ]
 ''';
@@ -89,10 +91,16 @@ Return ONLY a valid JSON array of objects with exact keys:
     final list = jsonDecode(cleaned) as List<dynamic>;
     return list.map((e) {
       final m = Map<String, dynamic>.from(e as Map);
+      final title = m['title']?.toString() ?? 'AI Initiative';
+      final rawUrl = m['url']?.toString().trim() ?? '';
+      final validUrl = rawUrl.startsWith('http')
+          ? rawUrl
+          : 'https://www.google.com/search?q=${Uri.encodeComponent("$companyName $title AI engineering")}';
       return {
-        'title': m['title']?.toString() ?? 'AI Initiative',
+        'title': title,
         'summary': m['summary']?.toString() ?? '',
         'tag': m['tag']?.toString() ?? 'AI',
+        'url': validUrl,
       };
     }).toList();
   }
@@ -110,22 +118,31 @@ Generate one practical, non-obvious AI engineering insight for a software develo
 Category focus: $topicFilter.
 $excludeBlock
 
+Include a real reference URL (official docs, GitHub repo, arXiv paper, or engineering blog) for further reading.
+
 Return ONLY a valid JSON object with these exact keys:
 {
   "title": "Short punchy engineering title",
   "category": "$topicFilter",
   "summary": "2-sentence overview",
-  "deep_breakdown": "Detailed technical explanation with concrete architecture or implementation tip"
+  "deep_breakdown": "Detailed technical explanation with concrete architecture or implementation tip",
+  "url": "https://..."
 }
 ''';
     final raw = await _generate(prompt, jsonMode: true);
     final cleaned = raw.replaceAll('```json', '').replaceAll('```', '').trim();
     final map = jsonDecode(cleaned) as Map<String, dynamic>;
+    final title = map['title']?.toString() ?? 'AI Engineering Tip';
+    final rawUrl = map['url']?.toString().trim() ?? '';
+    final validUrl = rawUrl.startsWith('http')
+        ? rawUrl
+        : 'https://www.google.com/search?q=${Uri.encodeComponent("$title AI engineering")}';
     return {
-      'title': map['title']?.toString() ?? 'AI Engineering Tip',
+      'title': title,
       'category': map['category']?.toString() ?? topicFilter,
       'summary': map['summary']?.toString() ?? '',
       'deep_breakdown': map['deep_breakdown']?.toString() ?? '',
+      'url': validUrl,
     };
   }
 }
