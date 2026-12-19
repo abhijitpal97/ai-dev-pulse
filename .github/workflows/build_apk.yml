@@ -34,20 +34,45 @@ jobs:
         working-directory: flutter_app
         run: |
           python3 -c '
-          import os
-          try:
-              from PIL import Image, ImageDraw
-          except ImportError:
-              os.system("pip install pillow -q")
-              from PIL import Image, ImageDraw
+          import os, struct, zlib
           os.makedirs("assets/icon", exist_ok=True)
-          img = Image.new("RGBA", (512, 512), (11, 19, 43, 255))
-          draw = ImageDraw.Draw(img)
-          draw.ellipse((56, 56, 456, 456), outline=(29, 233, 182, 255), width=22)
-          draw.ellipse((126, 126, 386, 386), fill=(28, 37, 65, 255), outline=(100, 255, 218, 255), width=10)
-          bolt = [(275, 135), (195, 270), (255, 270), (235, 380), (325, 235), (262, 235)]
-          draw.polygon(bolt, fill=(29, 233, 182, 255))
-          img.save("assets/icon/app_icon.png")
+          w, h = 512, 512
+          cx, cy = 256.0, 256.0
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  dx, dy = x - cx, y - cy
+                  dist = (dx*dx + dy*dy) ** 0.5
+                  if dist > 235:
+                      r, g, b, a = 11, 19, 43, 255
+                  elif dist > 205:
+                      r, g, b, a = 29, 233, 182, 255
+                  elif dist > 150:
+                      r, g, b, a = 28, 37, 65, 255
+                  else:
+                      # Inner neural-pulse core
+                      in_bolt = (
+                          (135 <= y <= 270 and -12 <= (x - (275 - (y - 135)*0.58)) <= 28) or
+                          (235 <= y <= 380 and -28 <= (x - (325 - (y - 235)*0.62)) <= 12)
+                      )
+                      if in_bolt:
+                          r, g, b, a = 29, 233, 182, 255
+                      else:
+                          r, g, b, a = 15, 27, 58, 255
+                  row.extend([r, g, b, a])
+              rows.append(bytes(row))
+          raw = b"".join(rows)
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+          png = (
+              b"\x89PNG\r\n\x1a\n" +
+              chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) +
+              chunk(b"IDAT", zlib.compress(raw, 9)) +
+              chunk(b"IEND", b"")
+          )
+          with open("assets/icon/app_icon.png", "wb") as f:
+              f.write(png)
           '
 
           cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
