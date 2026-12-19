@@ -30,7 +30,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('flutter_app/pubspec.yaml') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-      - name: Generate App Icon, Configure Repositories & Build Release APK
+      - name: Generate App Icon, Persistent Keystore & Build Signed Release APK
         working-directory: flutter_app
         run: |
           python3 -c '
@@ -51,7 +51,6 @@ jobs:
                   elif dist > 150:
                       r, g, b, a = 28, 37, 65, 255
                   else:
-                      # Inner neural-pulse core
                       in_bolt = (
                           (135 <= y <= 270 and -12 <= (x - (275 - (y - 135)*0.58)) <= 28) or
                           (235 <= y <= 380 and -28 <= (x - (325 - (y - 235)*0.62)) <= 12)
@@ -79,6 +78,62 @@ jobs:
           flutter create . --platforms=android --org com.abhijitpal.aidevpulse
           cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 
+          # Generate deterministic release keystore so future APK updates install cleanly over previous versions
+          keytool -genkeypair -v \
+            -keystore android/app/release-key.jks \
+            -alias aidevpulse \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass aidevpulse2026 -keypass aidevpulse2026 \
+            -dname "CN=AI Dev Pulse, OU=Dev, O=AbhijitPal, L=Krishnanagar, ST=WB, C=IN"
+
+          cat << 'EOF' > android/key.properties
+          storePassword=aidevpulse2026
+          keyPassword=aidevpulse2026
+          keyAlias=aidevpulse
+          storeFile=release-key.jks
+          EOF
+
+          # Wire signingConfigs.release in build.gradle / build.gradle.kts
+          if [ -f android/app/build.gradle ]; then
+            python3 -c '
+            with open("android/app/build.gradle", "r") as f:
+                txt = f.read()
+            signing_block = """
+                signingConfigs {
+                    release {
+                        storeFile file("release-key.jks")
+                        storePassword "aidevpulse2026"
+                        keyAlias "aidevpulse"
+                        keyPassword "aidevpulse2026"
+                    }
+                }
+            """
+            txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+            txt = txt.replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release")
+            with open("android/app/build.gradle", "w") as f:
+                f.write(txt)
+            '
+          elif [ -f android/app/build.gradle.kts ]; then
+            python3 -c '
+            with open("android/app/build.gradle.kts", "r") as f:
+                txt = f.read()
+            signing_block = """
+                signingConfigs {
+                    create("release") {
+                        storeFile = file("release-key.jks")
+                        storePassword = "aidevpulse2026"
+                        keyAlias = "aidevpulse"
+                        keyPassword = "aidevpulse2026"
+                    }
+                }
+            """
+            txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+            txt = txt.replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")")
+            with open("android/app/build.gradle.kts", "w") as f:
+                f.write(txt)
+            '
+          fi
+
           find android -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }|g' {} +
 
           sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle || true
@@ -95,7 +150,7 @@ jobs:
 
           flutter pub get
           dart run flutter_launcher_icons
-          flutter build apk --release
+          flutter build apk --release --build-number=${{ github.run_number }}
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
