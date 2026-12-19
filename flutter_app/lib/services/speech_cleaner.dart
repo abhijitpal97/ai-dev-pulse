@@ -1,4 +1,4 @@
-﻿class SpeechCleaner {
+class SpeechCleaner {
   static String sanitizeForTts(String raw) {
     return raw
         .replaceAll(RegExp(r'https?:\/\/\S+'), ' reference link ')

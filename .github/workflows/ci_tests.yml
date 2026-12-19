@@ -1,4 +1,4 @@
-﻿name: CI Tests
+name: CI Tests
 
 on:
   push:
@@ -15,4 +15,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r backend/requirements.txt
-      - run: pytest backend/tests -v
+      - run: python -m pytest backend/tests -v
+
+  flutter-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+      - working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test

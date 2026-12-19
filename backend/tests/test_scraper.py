@@ -1,17 +1,14 @@
-﻿import json
+import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from backend.scraper import clean_html, curate_with_gemini, fetch_raw_entries, is_valid_url, validate_curated_items
 
-
 def test_clean_html_strips_tags():
     assert clean_html("<p>Hello <b>AI</b>   World</p>") == "Hello AI World"
 
-
 def test_is_valid_url():
-    assert is_valid_url("https://netflixtechblog.com") is True
+    assert is_valid_url("https://netflixtechblog.com/post") is True
     assert is_valid_url("javascript:alert(1)") is False
-
 
 @patch("backend.scraper.feedparser.parse")
 def test_fetch_raw_entries_deduplicates(mock_parse):
@@ -22,9 +19,8 @@ def test_fetch_raw_entries_deduplicates(mock_parse):
             {"title": "Dup", "link": "https://example.com/1", "summary": "Dup"},
         ],
     )
-    items = fetch_raw_entries(["https://example.com/feed"])
+    items = fetch_raw_entries(["https://example.com/rss"])
     assert len(items) == 1
-
 
 def test_validate_curated_items_enforces_max_20():
     raw = [
@@ -34,7 +30,6 @@ def test_validate_curated_items_enforces_max_20():
     out = validate_curated_items(raw, max_items=20)
     assert len(out) == 20
     assert len(out[0]["tags"]) == 3
-
 
 def test_curate_with_gemini():
     mock_client = MagicMock()

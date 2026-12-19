@@ -1,4 +1,4 @@
-﻿{
+{
   "tabs": {
     "models_releases": [
       "https://huggingface.co/blog/feed.xml",
@@ -8,7 +8,7 @@
     ],
     "dev_hacks": [
       "https://simonwillison.net/atom/everything/",
-      "https://hnrss.org/newest?q=LLM+OR+RAG+OR+Agent&points=80",
+      "https://hnrss.org/newest?q=LLM+OR+RAG+OR+Agent&points=50",
       "https://blog.langchain.dev/rss/"
     ],
     "engineering_blogs": [
@@ -20,7 +20,7 @@
     "market_infra": [
       "https://www.latent.space/feed",
       "https://magazine.sebastianraschka.com/feed",
-      "https://hnrss.org/newest?q=GPU+OR+inference+OR+NVIDIA+OR+AI+funding&points=100"
+      "https://hnrss.org/frontpage?q=AI+OR+GPU+OR+inference"
     ]
   },
   "companies": [

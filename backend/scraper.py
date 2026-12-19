@@ -1,4 +1,4 @@
-﻿import json
+import json
 import logging
 import os
 import re
@@ -14,17 +14,14 @@ from google.genai import types
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-
 def clean_html(raw_html: str, max_len: int = 600) -> str:
     if not raw_html:
         return ""
     soup = BeautifulSoup(raw_html, "html.parser")
     return " ".join(soup.get_text().split())[:max_len]
 
-
 def is_valid_url(url: str) -> bool:
     return bool(re.match(r"^https?://[^\s/$.?#].[^\s]*$", url.strip()))
-
 
 def fetch_raw_entries(feed_urls: list[str], limit_per_feed: int = 12) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
@@ -48,7 +45,6 @@ def fetch_raw_entries(feed_urls: list[str], limit_per_feed: int = 12) -> list[di
         except Exception as exc:
             logger.warning("Failed parsing feed %s: %s", url, exc)
     return items
-
 
 def validate_curated_items(items: Any, max_items: int) -> list[dict[str, Any]]:
     if not isinstance(items, list):
@@ -75,7 +71,6 @@ def validate_curated_items(items: Any, max_items: int) -> list[dict[str, Any]]:
         if len(valid) >= max_items:
             break
     return valid
-
 
 def curate_with_gemini(
     client: Any, category: str, raw_items: list[dict[str, str]], max_items: int = 20
@@ -111,7 +106,6 @@ Candidates:
         logger.error("Gemini JSON parse error for %s: %s", category, exc)
         return []
 
-
 def run_pipeline(sources_path: str = "backend/sources.json", output_path: str = "docs/feed.json") -> dict[str, Any]:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -138,7 +132,6 @@ def run_pipeline(sources_path: str = "backend/sources.json", output_path: str = 
         json.dump(output, f, indent=2, ensure_ascii=False)
     logger.info("Saved %s", output_path)
     return output
-
 
 if __name__ == "__main__":
     run_pipeline()

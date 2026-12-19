@@ -1,4 +1,4 @@
-﻿class ArticleItem {
+class ArticleItem {
   final String title;
   final String url;
   final String source;
